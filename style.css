@@ -1,0 +1,217 @@
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #1c1530;
+}
+
+#game-container {
+  /* palette */
+  --ink: #3b2e5a;
+  --cream: #fff1d6;
+  --cream-shade: #e8cfb0;
+  --peach: #f7b26e;
+  --coral: #d86f7c;
+  --rose: #f08f73;
+
+  /* one "art pixel": 4 game px out of 360 = 1.11% of the width */
+  --px: 1.11cqw;
+
+  /* pixel-style outline: four hard shadows, no corners */
+  --outline:
+    0 calc(var(--px) * -1) 0 var(--ink), 0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink);
+
+  position: relative;
+  width: min(100vw, 56.25vh);
+  aspect-ratio: 9 / 16;
+  container-type: inline-size;
+  font-family: "Press Start 2P", monospace;
+  color: var(--ink);
+  user-select: none;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+/* ---------- screens ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+}
+
+.screen[hidden],
+[hidden] {
+  display: none !important;
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 46, 90, 0.35);
+}
+
+/* ---------- home ---------- */
+.title {
+  position: absolute;
+  top: 24%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 9cqw;
+  font-weight: normal;
+  line-height: 1;
+  color: var(--cream);
+  text-shadow:
+    var(--px) var(--px) 0 var(--coral),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--ink);
+}
+
+.buttons {
+  position: absolute;
+  top: 72%;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  --shade: var(--cream-shade);
+
+  width: 32cqw;
+  margin: var(--px);
+  padding: calc(var(--px) * 2) 0;
+  border: none;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 4.5cqw;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow:
+    var(--outline),
+    inset 0 calc(var(--px) * -1) 0 var(--shade),
+    0 calc(var(--px) * 2) 0 var(--ink);
+  transition:
+    transform 60ms,
+    filter 60ms;
+}
+
+.btn-primary {
+  --shade: var(--rose);
+  background: var(--peach);
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn:active {
+  transform: translateY(var(--px));
+  box-shadow:
+    var(--outline),
+    0 var(--px) 0 var(--ink);
+}
+
+.btn:focus-visible {
+  outline: calc(var(--px) * 0.75) dashed var(--cream);
+  outline-offset: calc(var(--px) * 2);
+}
+
+/* ---------- cards (score + game over) ---------- */
+.card {
+  width: 72cqw;
+  padding: calc(var(--px) * 5) calc(var(--px) * 4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  background: var(--cream);
+  box-shadow:
+    var(--outline),
+    inset 0 calc(var(--px) * -1.5) 0 var(--cream-shade),
+    0 calc(var(--px) * 3) 0 rgba(28, 21, 48, 0.5);
+}
+
+.heading {
+  margin: 0;
+  font-size: 6cqw;
+  font-weight: normal;
+  color: var(--coral);
+  text-shadow: calc(var(--px) * 0.75) calc(var(--px) * 0.75) 0 var(--ink);
+}
+
+.big-number {
+  margin: 0;
+  font-size: 14cqw;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.stats {
+  display: flex;
+  gap: calc(var(--px) * 8);
+}
+
+.stat {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+
+.stat-label {
+  font-size: 3.5cqw;
+  opacity: 0.7;
+}
+
+.stat-value {
+  font-size: 10cqw;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.card-buttons {
+  display: flex;
+  gap: calc(var(--px) * 3);
+}
+
+.card .btn {
+  width: 27cqw;
+  font-size: 3.8cqw;
+}
+
+/* ---------- new best badge ---------- */
+.badge {
+  margin: 0;
+  padding: calc(var(--px) * 0.5) calc(var(--px) * 2);
+  background: var(--coral);
+  color: var(--cream);
+  font-size: 3.8cqw;
+  font-weight: normal;
+  box-shadow: var(--outline);
+  animation: blink 0.8s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+  }
+}

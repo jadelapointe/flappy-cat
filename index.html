@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flappy Cat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="assets/cat.png" />
+    <meta
+      name="description"
+      content="A cozy pixel-art flappy game. Tap to fly!"
+    />
+    <meta property="og:title" content="Flappy Cat" />
+    <meta
+      property="og:description"
+      content="A cozy pixel-art flappy game. Tap to fly!"
+    />
+  </head>
+  <body>
+    <div id="game-container">
+      <canvas id="game" width="360" height="640"></canvas>
+
+      <div id="home-screen" class="screen">
+        <h1 class="title">FLAPPY CAT</h1>
+        <div class="buttons">
+          <button id="start-btn" class="btn btn-primary">START</button>
+          <button id="score-btn" class="btn">SCORE</button>
+        </div>
+      </div>
+
+      <div id="score-screen" class="screen panel" hidden>
+        <div class="card">
+          <h2 class="heading">BEST SCORE</h2>
+          <p id="best-score" class="big-number">0</p>
+          <button id="back-btn" class="btn">BACK</button>
+        </div>
+      </div>
+
+      <div id="gameover-screen" class="screen panel" hidden>
+        <div class="card">
+          <h2 class="heading">GAME OVER</h2>
+          <p id="new-best" class="badge" hidden>NEW BEST!</p>
+          <div class="stats">
+            <p class="stat">
+              <span class="stat-label">SCORE</span>
+              <span id="final-score" class="stat-value">0</span>
+            </p>
+            <p class="stat">
+              <span class="stat-label">BEST</span>
+              <span id="final-best" class="stat-value">0</span>
+            </p>
+          </div>
+          <div class="card-buttons">
+            <button id="restart-btn" class="btn btn-primary">RETRY</button>
+            <button id="home-btn" class="btn">HOME</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
