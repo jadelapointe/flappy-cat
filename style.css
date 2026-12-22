@@ -1,10 +1,21 @@
+html,
 body {
   margin: 0;
+  height: 100%;
+  overflow: hidden;          
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
   height: 100vh;
+  height: 100dvh; 
   display: flex;
   justify-content: center;
   align-items: center;
   background: #1c1530;
+  -webkit-tap-highlight-color: transparent; 
 }
 
 #game-container {
@@ -25,12 +36,14 @@ body {
     calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink);
 
   position: relative;
-  width: min(100vw, 56.25vh);
+  width: min(100vw, 56.25dvh);
   aspect-ratio: 9 / 16;
   container-type: inline-size;
   font-family: "Press Start 2P", monospace;
   color: var(--ink);
   user-select: none;
+  touch-action: none;        
+  -webkit-touch-callout: none;
 }
 
 canvas {
