@@ -1,5 +1,5 @@
 // @ts-check
-import { ctx } from "./canvas.js";
+import { ctx, makeCanvas } from "./canvas.js";
 import {
   WIDTH,
   HEIGHT,
@@ -247,18 +247,6 @@ function makeGroundTile() {
 }
 
 // ==================== HELPERS ====================
-/**
- * An invisible canvas to draw on once and reuse.
- * @param {number} w
- * @param {number} h
- */
-function makeCanvas(w, h) {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
-  return { canvas, g };
-}
 
 /**
  * A blocky circle made of PX-tall rows.

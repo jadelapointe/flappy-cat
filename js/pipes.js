@@ -1,5 +1,5 @@
 // @ts-check
-import { ctx } from "./canvas.js";
+import { ctx, makeCanvas } from "./canvas.js";
 import { overlaps } from "./collision.js";
 import {
   WIDTH,
@@ -120,68 +120,85 @@ function pipeColumns(width) {
   ];
 }
 
-const BODY_COLUMNS = pipeColumns(PIPE_WIDTH);
-const CAP_COLUMNS = pipeColumns(PIPE_LIP_WIDTH);
-
 /**
- * @param {number} x
- * @param {number} y
+ * @param {CanvasRenderingContext2D} g
  * @param {number} height
  * @param {string[]} columns
  */
-function drawColumns(x, y, height, columns) {
+function drawColumns(g, height, columns) {
   columns.forEach((color, i) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(x + i * PX, y, PX, height);
+    g.fillStyle = color;
+    g.fillRect(i * PX, 0, PX, height);
   });
 }
 
-/** @param {Rect} rect */
-function drawCap(rect) {
-  const x = Math.round(rect.x);
-  drawColumns(x, rect.y, rect.height, CAP_COLUMNS);
-  ctx.fillStyle = COLORS.pipeOutline;
-  ctx.fillRect(x, rect.y, rect.width, PX);
-  ctx.fillRect(x, rect.y + rect.height - PX, rect.width, PX);
+/**
+ * A pipe body as tall as the screen, with rings.
+ * @param {boolean} ringsFromTop true for bottom pipes, false for top pipes
+ */
+function makePipeBody(ringsFromTop) {
+  const { canvas, g } = makeCanvas(PIPE_WIDTH, GROUND_Y);
+  drawColumns(g, GROUND_Y, pipeColumns(PIPE_WIDTH));
+
+  for (
+    let d = PIPE_LIP_HEIGHT + PIPE_SEAM_SPACING - PX * 2;
+    d < GROUND_Y;
+    d += PIPE_SEAM_SPACING
+  ) {
+    const y = ringsFromTop ? d : GROUND_Y - d - PX * 2;
+    g.fillStyle = COLORS.pipeDark;
+    g.fillRect(PX, y, PIPE_WIDTH - PX * 2, PX);
+    g.fillStyle = COLORS.pipeLight;
+    g.fillRect(PX, y + PX, PIPE_WIDTH - PX * 2, PX);
+  }
+  return canvas;
 }
 
-/**
- * A ring around the pipe: dark line + light line under it.
- * @param {number} x
- * @param {number} y
- */
-function drawSeam(x, y) {
-  ctx.fillStyle = COLORS.pipeDark;
-  ctx.fillRect(x + PX, y, PIPE_WIDTH - PX * 2, PX);
-  ctx.fillStyle = COLORS.pipeLight;
-  ctx.fillRect(x + PX, y + PX, PIPE_WIDTH - PX * 2, PX);
+function makePipeCap() {
+  const { canvas, g } = makeCanvas(PIPE_LIP_WIDTH, PIPE_LIP_HEIGHT);
+  drawColumns(g, PIPE_LIP_HEIGHT, pipeColumns(PIPE_LIP_WIDTH));
+  g.fillStyle = COLORS.pipeOutline;
+  g.fillRect(0, 0, PIPE_LIP_WIDTH, PX);
+  g.fillRect(0, PIPE_LIP_HEIGHT - PX, PIPE_LIP_WIDTH, PX);
+  return canvas;
 }
+
+// built once, when the game loads
+const topBodyImg = makePipeBody(false);
+const bottomBodyImg = makePipeBody(true);
+const capImg = makePipeCap();
 
 export function drawPipes() {
   for (const pipe of pipes) {
     const [topBody, topLip, bottomBody, bottomLip] = getPipeRects(pipe);
     const x = Math.round(topBody.x);
 
-    drawColumns(x, topBody.y, topBody.height, BODY_COLUMNS);
-    drawColumns(x, bottomBody.y, bottomBody.height, BODY_COLUMNS);
+    // top body: copy the BOTTOM slice of the tall image
+    ctx.drawImage(
+      topBodyImg,
+      0,
+      GROUND_Y - topBody.height,
+      PIPE_WIDTH,
+      topBody.height,
+      x,
+      0,
+      PIPE_WIDTH,
+      topBody.height,
+    );
+    // bottom body: copy the TOP slice
+    ctx.drawImage(
+      bottomBodyImg,
+      0,
+      0,
+      PIPE_WIDTH,
+      bottomBody.height,
+      x,
+      bottomBody.y,
+      PIPE_WIDTH,
+      bottomBody.height,
+    );
 
-    // rings spaced outward from the gap
-    for (
-      let y = topLip.y - PIPE_SEAM_SPACING;
-      y > -PX * 2;
-      y -= PIPE_SEAM_SPACING
-    ) {
-      drawSeam(x, y);
-    }
-    for (
-      let y = bottomLip.y + bottomLip.height + PIPE_SEAM_SPACING - PX * 2;
-      y < GROUND_Y;
-      y += PIPE_SEAM_SPACING
-    ) {
-      drawSeam(x, y);
-    }
-
-    drawCap(topLip);
-    drawCap(bottomLip);
+    ctx.drawImage(capImg, Math.round(topLip.x), topLip.y);
+    ctx.drawImage(capImg, Math.round(bottomLip.x), bottomLip.y);
   }
 }
